@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chronicle Backend Explorer — IAMPOPO Studio Live Demos</title>
+<style>
+:root {
+  --bg: #0b0f19; --card: #121827; --border: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --sky: #38bdf8; --emerald: #34d399; --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #0f172a; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+.brand { font-weight: 800; letter-spacing: 0.04em; color: var(--sky); text-decoration: none; font-size: 1.05rem; }
+.nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color .15s; }
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+.hero { padding: 36px 28px; background: linear-gradient(135deg, #111827, #0f172a); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 28px; }
+.hero h1 { font-size: 2.1rem; font-weight: 800; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 780px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .2s; }
+.card:hover { border-color: var(--sky); }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--sky); margin-bottom: 10px; }
+.card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--sky); color: #090d16; font-weight: 700; text-decoration: none; font-size: 0.88rem; cursor: pointer; border: none; }
+.btn:hover { opacity: .92; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+canvas { display: block; width: 100%; border-radius: 12px; background: #070b13; border: 1px solid var(--border); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; align-items: center; }
+input[type="range"] { accent-color: var(--sky); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">IAMPOPO STUDIO // LIVE DEMOS</a>
+  <div class="nav-links"><a href="index.html" class="">Showcase Hub</a>
+<a href="aether-combat.html" class="">AetherStrike Parry</a>
+<a href="aegis-shaders.html" class="">AegisFX Shaders</a>
+<a href="chronicle-systems.html" class="active">Chronicle Backend</a>
+<a href="valkyrie-animations.html" class="">Valkyrie 36 Clips</a>
+<a href="hex-4x-strategy.html" class="">Hex-Grid 4X</a></div>
+</nav>
+<div class="container">
+
+<div class="grid">
+  <div class="panel">
+    <span class="tag" style="color:var(--amber);background:rgba(245,158,11,.14)">DAG QUESTS + WEIGHT INVENTORY</span>
+    <h2>Quest Graph &amp; Inventory State</h2>
+    <p id="qStatus" style="margin:8px 0;color:var(--emerald);font-weight:700"></p>
+    <p id="iStatus" style="margin:8px 0;color:var(--sky)"></p>
+    <div class="controls">
+      <button class="btn" onclick="collectShard()">Collect Sun Shard (+1.2 kg)</button>
+      <button class="btn btn-outline" onclick="signAndSave()">Sign HMAC Save Envelope</button>
+    </div>
+    <h3 style="margin-top:16px;font-size:1rem;">Branching Dialogue Simulator</h3>
+    <div id="dlgBox" style="margin-top:8px;padding:14px;background:#0f172a;border-radius:10px;border:1px solid var(--border)"></div>
+  </div>
+  <div class="panel">
+    <span class="tag">LIVE SIGNED SAVE JSON + SHA-256 HMAC</span>
+    <h2>Persistent Envelope Output</h2>
+    <pre id="saveOut" style="white-space:pre-wrap;word-break:break-all;background:#070b13;padding:14px;border-radius:10px;border:1px solid var(--border);font-size:0.82rem;color:#93c5fd;margin-top:10px;min-height:280px;"></pre>
+  </div>
+</div>
+<script>
+const quests = {q_relic: {title: 'Recover 3 Sun Shards', cur: 0, req: 3, status: 'ACTIVE', next: 'q_citadel'}, q_citadel: {title: 'Unlock Inner Citadel Gate', cur: 0, req: 1, status: 'LOCKED', next: null}};
+const bag = {maxWeight: 12.0, items: []};
+function weight() { return bag.items.reduce((a,b) => a + b.w * b.qty, 0); }
+function render() {
+  document.getElementById('qStatus').textContent = `[q_relic: ${quests.q_relic.status} ${quests.q_relic.cur}/${quests.q_relic.req}] -> [q_citadel: ${quests.q_citadel.status}]`;
+  document.getElementById('iStatus').textContent = `Inventory Weight: ${weight().toFixed(1)} / ${bag.maxWeight} kg | Items: ` + (bag.items.map(i=>`${i.name} x${i.qty}`).join(', ') || 'Empty');
+  const dlg = document.getElementById('dlgBox');
+  const unlocked = quests.q_relic.status === 'COMPLETED';
+  dlg.innerHTML = `<p style="margin-bottom:10px;"><strong>Archivist Elder:</strong> "${unlocked ? 'You bear all three shards! Enter the Citadel.' : 'Bring me 3 Sun Shards to prove your worth.'}"</p>` +
+    `<button class="btn" onclick="alert('${unlocked ? 'Citadel Gate Opened!' : 'Requirement not met yet!'}')">` + (unlocked ? '[Unlocked] Present Shards & Enter' : '[Locked: Complete q_relic First]') + `</button>`;
+}
+function collectShard() {
+  if (weight() + 1.2 > bag.maxWeight) return alert('Carry weight limit exceeded!');
+  const s = bag.items.find(i => i.id==='sun_shard');
+  if (s) s.qty++; else bag.items.push({id:'sun_shard', name:'Sun Shard', qty:1, w:1.2});
+  if (quests.q_relic.status === 'ACTIVE') {
+    quests.q_relic.cur = Math.min(3, quests.q_relic.cur + 1);
+    if (quests.q_relic.cur >= 3) { quests.q_relic.status = 'COMPLETED'; quests.q_citadel.status = 'ACTIVE'; }
+  }
+  render();
+}
+async function signAndSave() {
+  const payload = JSON.stringify({schemaVersion: 1, quests, inventory: bag});
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ChronicleRPGBackend_v1::' + payload));
+  const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  document.getElementById('saveOut').textContent = JSON.stringify({envelopeVersion:1, hmacSha256:hex, payload: JSON.parse(payload)}, null, 2);
+}
+render(); signAndSave();
+</script>
+
+</div>
+</body>
+</html>

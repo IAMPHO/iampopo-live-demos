@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AetherStrike Parry Sandbox — IAMPOPO Studio Live Demos</title>
+<style>
+:root {
+  --bg: #0b0f19; --card: #121827; --border: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --sky: #38bdf8; --emerald: #34d399; --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #0f172a; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+.brand { font-weight: 800; letter-spacing: 0.04em; color: var(--sky); text-decoration: none; font-size: 1.05rem; }
+.nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color .15s; }
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+.hero { padding: 36px 28px; background: linear-gradient(135deg, #111827, #0f172a); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 28px; }
+.hero h1 { font-size: 2.1rem; font-weight: 800; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 780px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .2s; }
+.card:hover { border-color: var(--sky); }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--sky); margin-bottom: 10px; }
+.card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--sky); color: #090d16; font-weight: 700; text-decoration: none; font-size: 0.88rem; cursor: pointer; border: none; }
+.btn:hover { opacity: .92; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+canvas { display: block; width: 100%; border-radius: 12px; background: #070b13; border: 1px solid var(--border); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; align-items: center; }
+input[type="range"] { accent-color: var(--sky); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">IAMPOPO STUDIO // LIVE DEMOS</a>
+  <div class="nav-links"><a href="index.html" class="">Showcase Hub</a>
+<a href="aether-combat.html" class="active">AetherStrike Parry</a>
+<a href="aegis-shaders.html" class="">AegisFX Shaders</a>
+<a href="chronicle-systems.html" class="">Chronicle Backend</a>
+<a href="valkyrie-animations.html" class="">Valkyrie 36 Clips</a>
+<a href="hex-4x-strategy.html" class="">Hex-Grid 4X</a></div>
+</nav>
+<div class="container">
+
+<div class="panel">
+  <span class="tag">PLAYABLE COMBAT PROTOTYPE • PRESS [J] ATTACK · [SPACE] TIMED PARRY · [K] HEAVY</span>
+  <h2>AetherStrike Action Combat, Timed Parry &amp; Boss Poise Sandbox</h2>
+  <div class="controls">
+    <button class="btn" onclick="triggerPlayer('light')">Light Combo [J]</button>
+    <button class="btn" onclick="triggerPlayer('heavy')">Heavy Strike [K]</button>
+    <button class="btn" style="background:var(--amber)" onclick="triggerPlayer('parry')">Timed Parry [SPACE]</button>
+    <button class="btn btn-outline" onclick="resetDuel()">Reset Boss Duel</button>
+    <span id="status" style="margin-left:auto;font-weight:700;color:var(--sky)">Ready — Watch Boss Telegraph Glow!</span>
+  </div>
+  <canvas id="cv" width="1120" height="440"></canvas>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const statusEl = document.getElementById('status');
+let player = {hp: 100, poise: 100, x: 340, state: 'idle', t: 0, combo: 0};
+let boss = {hp: 300, maxHp: 300, poise: 100, x: 760, state: 'wait', timer: 1.4, phase: 1};
+let hitstop = 0, shake = 0, sparks = [];
+
+function resetDuel() {
+  player = {hp: 100, poise: 100, x: 340, state: 'idle', t: 0, combo: 0};
+  boss = {hp: 300, maxHp: 300, poise: 100, x: 760, state: 'wait', timer: 1.2, phase: 1};
+  hitstop = 0; shake = 0; sparks = [];
+  statusEl.textContent = 'Duel Reset — Wait for red windup & tap SPACE for Timed Parry!';
+}
+function spawnSparks(x, y, col, n=18) {
+  for (let i=0;i<n;i++) sparks.push({x, y, vx:(Math.random()-.5)*460, vy:(Math.random()-.5)*420, life:0.45, col});
+}
+function triggerPlayer(act) {
+  if (boss.hp <= 0 || player.hp <= 0) return;
+  if (act === 'parry') {
+    player.state = 'parry'; player.t = 0.28;
+    statusEl.textContent = 'PARRY GUARD ACTIVE (280ms deflect window)';
+  } else if (act === 'light') {
+    player.combo = (player.combo % 3) + 1;
+    player.state = 'attack'; player.t = 0.26;
+    const dmg = 16 + player.combo * 6;
+    boss.hp = Math.max(0, boss.hp - dmg);
+    boss.poise = Math.max(0, boss.poise - 18);
+    hitstop = 0.055; shake = 8;
+    spawnSparks(boss.x - 45, 250, '#38bdf8', 12);
+    statusEl.textContent = `Combo Chain #${player.combo} -> -${dmg} HP` + (boss.poise===0 ? ' (POISE BROKEN!)' : '');
+    if (boss.poise === 0 && boss.state !== 'stagger') { boss.state = 'stagger'; boss.timer = 2.0; }
+  } else if (act === 'heavy') {
+    player.state = 'heavy'; player.t = 0.40;
+    boss.hp = Math.max(0, boss.hp - 36);
+    boss.poise = Math.max(0, boss.poise - 42);
+    hitstop = 0.095; shake = 16;
+    spawnSparks(boss.x - 45, 240, '#a78bfa', 22);
+    statusEl.textContent = 'HEAVY CLEAVE -> -36 HP (High Poise Break!)';
+    if (boss.poise === 0 && boss.state !== 'stagger') { boss.state = 'stagger'; boss.timer = 2.2; }
+  }
+  boss.phase = boss.hp < 100 ? 3 : (boss.hp < 200 ? 2 : 1);
+}
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); triggerPlayer('parry'); }
+  if (e.key === 'j' || e.key === 'J') triggerPlayer('light');
+  if (e.key === 'k' || e.key === 'K') triggerPlayer('heavy');
+});
+
+let last = performance.now();
+function loop(now) {
+  const rawDt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (hitstop > 0) { hitstop -= rawDt; shake *= 0.88; }
+  else {
+    const dt = rawDt; shake *= 0.85;
+    if (player.t > 0) { player.t -= dt; if (player.t <= 0) player.state = 'idle'; }
+    if (boss.hp > 0 && player.hp > 0) {
+      boss.timer -= dt;
+      if (boss.state === 'wait' && boss.timer <= 0) { boss.state = 'windup'; boss.timer = Math.max(0.45, 0.85 - boss.phase*0.12); }
+      else if (boss.state === 'windup' && boss.timer <= 0) {
+        boss.state = 'strike'; boss.timer = 0.32;
+        if (player.state === 'parry') {
+          boss.poise = Math.max(0, boss.poise - 55);
+          boss.hp = Math.max(0, boss.hp - 28);
+          hitstop = 0.12; shake = 18;
+          spawnSparks(540, 240, '#f59e0b', 30);
+          statusEl.textContent = 'PERFECT PARRY! Deterministic Hitstop + Counter -28 HP!';
+          boss.state = 'stagger'; boss.timer = 1.6;
+        } else {
+          player.hp = Math.max(0, player.hp - (12 + boss.phase*4));
+          shake = 12; spawnSparks(player.x + 40, 250, '#ef4444', 16);
+          statusEl.textContent = 'Hit by Boss Slash — Press SPACE during Red Windup to Parry!';
+        }
+      } else if ((boss.state === 'strike' || boss.state === 'stagger') && boss.timer <= 0) {
+        if (boss.state === 'stagger') boss.poise = 100;
+        boss.state = 'wait'; boss.timer = 1.1;
+      }
+    }
+    sparks.forEach(s => { s.x += s.vx*dt; s.y += s.vy*dt; s.life -= dt; });
+    sparks = sparks.filter(s => s.life > 0);
+  }
+  ctx.save();
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (shake > 0.5) ctx.translate((Math.random()-.5)*shake, (Math.random()-.5)*shake);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 330, 1120, 110);
+  // Bars
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(40, 26, 360, 18); ctx.fillRect(720, 26, 360, 18);
+  ctx.fillStyle = '#34d399'; ctx.fillRect(40, 26, 3.6*player.hp, 18);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(720, 26, 360*(boss.hp/boss.maxHp), 18);
+  ctx.fillStyle = '#f59e0b'; ctx.fillRect(720, 50, 3.6*boss.poise, 8);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px Inter, sans-serif';
+  ctx.fillText(`PLAYER HP: ${player.hp}%`, 40, 62);
+  ctx.fillText(`GUARDIAN BOSS (PHASE ${boss.phase}) HP: ${boss.hp}/${boss.maxHp}`, 720, 78);
+
+  // Player & Boss silhouettes
+  const px = player.x + (player.state==='attack'||player.state==='heavy' ? 140 : 0);
+  ctx.fillStyle = player.state==='parry' ? '#f59e0b' : '#38bdf8';
+  ctx.fillRect(px - 24, 210, 48, 120);
+  if (player.state === 'parry') {
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(px + 28, 250, 46, -1.1, 1.1); ctx.stroke();
+  }
+  const bx = boss.x - (boss.state==='strike' ? 130 : 0);
+  ctx.fillStyle = boss.state==='windup' ? '#ef4444' : (boss.state==='stagger' ? '#64748b' : '#a78bfa');
+  ctx.fillRect(bx - 36, 175, 72, 155);
+  if (boss.state === 'windup') {
+    ctx.fillStyle = '#fca5a5'; ctx.fillText('! TELEGRAPH — PARRY NOW !', bx - 90, 155);
+  }
+  sparks.forEach(s => { ctx.fillStyle = s.col; ctx.fillRect(s.x, s.y, 5, 5); });
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive Live Demo Hub — IAMPOPO Studio Live Demos</title>
+<style>
+:root {
+  --bg: #0b0f19; --card: #121827; --border: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --sky: #38bdf8; --emerald: #34d399; --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #0f172a; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+.brand { font-weight: 800; letter-spacing: 0.04em; color: var(--sky); text-decoration: none; font-size: 1.05rem; }
+.nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color .15s; }
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+.hero { padding: 36px 28px; background: linear-gradient(135deg, #111827, #0f172a); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 28px; }
+.hero h1 { font-size: 2.1rem; font-weight: 800; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 780px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .2s; }
+.card:hover { border-color: var(--sky); }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--sky); margin-bottom: 10px; }
+.card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--sky); color: #090d16; font-weight: 700; text-decoration: none; font-size: 0.88rem; cursor: pointer; border: none; }
+.btn:hover { opacity: .92; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+canvas { display: block; width: 100%; border-radius: 12px; background: #070b13; border: 1px solid var(--border); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; align-items: center; }
+input[type="range"] { accent-color: var(--sky); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">IAMPOPO STUDIO // LIVE DEMOS</a>
+  <div class="nav-links"><a href="index.html" class="active">Showcase Hub</a>
+<a href="aether-combat.html" class="">AetherStrike Parry</a>
+<a href="aegis-shaders.html" class="">AegisFX Shaders</a>
+<a href="chronicle-systems.html" class="">Chronicle Backend</a>
+<a href="valkyrie-animations.html" class="">Valkyrie 36 Clips</a>
+<a href="hex-4x-strategy.html" class="">Hex-Grid 4X</a></div>
+</nav>
+<div class="container">
+
+<div class="hero">
+  <span class="tag">INTERACTIVE BROWSER SANDBOXES • ZERO DOWNLOADS</span>
+  <h1>IAMPOPO Studio — Live Asset & Framework Demos</h1>
+  <p>Inspect core combat timing, GLSL shield impacts, RPG save/quest state machines, rigged animation clips, and hex-grid pathfinding directly inside WebGL2 &amp; HTML5 Canvas before importing into Unity 6, Unreal Engine 5, Blender, or Godot 4.</p>
+  <div class="controls" style="margin-top:18px;">
+    <a class="btn" href="https://iampopo.itch.io" target="_blank" rel="noopener">itch.io Storefront</a>
+    <a class="btn btn-outline" href="https://forums.unrealengine.com/u/Iampopo17" target="_blank" rel="noopener">Epic Developer Community</a>
+  </div>
+</div>
+<div class="grid">
+  <div class="card">
+    <div><span class="tag">ACTION COMBAT TEMPLATE</span><h2>AetherStrike Timed Parry Sandbox</h2><p>Test branching light/heavy combo windows, 250ms golden parry deflects, deterministic hitstop freeze frames, poise breaks, and multi-phase boss attacks live in your browser.</p></div>
+    <a class="btn" href="aether-combat.html">Launch Combat Sandbox →</a>
+  </div>
+  <div class="card">
+    <div><span class="tag" style="color:var(--emerald);background:rgba(52,211,153,.14)">WEBGL2 GLSL SHADERS</span><h2>AegisFX Energy Shield &amp; Weather Lab</h2><p>Interactive Three.js WebGL2 shader sphere. Click anywhere on the shield to trigger radial ripple waves, adjust Fresnel intensity, hologram scanlines, rain puddles &amp; frost buildup.</p></div>
+    <a class="btn" href="aegis-shaders.html">Launch Shader Lab →</a>
+  </div>
+  <div class="card">
+    <div><span class="tag" style="color:var(--amber);background:rgba(245,158,11,.14)">GAME SYSTEMS (C# + GODOT 4)</span><h2>Chronicle Save, Quests &amp; Dialogue</h2><p>Advance multi-objective DAG quests, test quest-gated branching dialogue choices, manage a weight-capped 24-slot inventory, and inspect SHA-256 signed JSON save envelopes.</p></div>
+    <a class="btn" href="chronicle-systems.html">Launch Systems Explorer →</a>
+  </div>
+  <div class="card">
+    <div><span class="tag" style="color:var(--purple);background:rgba(167,139,250,.14)">BLENDER + FBX + UE5 + UNITY</span><h2>Valkyrie 36-Clip Animation Viewer</h2><p>Orbit an interactive 3D rigged armored mannequin and switch smoothly across locomotion, melee combo, parry counter, whirlwind, and victory clips in real time.</p></div>
+    <a class="btn" href="valkyrie-animations.html">Launch 3D Anim Viewer →</a>
+  </div>
+  <div class="card">
+    <div><span class="tag">STRATEGY &amp; PATHFINDING</span><h2>Hex-Grid 4X &amp; Fog-of-War Sandbox</h2><p>Click hexes to place terrain costs, drag scouting units, compute shortest A* weighted paths, and reveal dynamic tactical fog-of-war radius in real time.</p></div>
+    <a class="btn" href="hex-4x-strategy.html">Launch Hex Sandbox →</a>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

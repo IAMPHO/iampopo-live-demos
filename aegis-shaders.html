@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AegisFX WebGL2 Shader Lab — IAMPOPO Studio Live Demos</title>
+<style>
+:root {
+  --bg: #0b0f19; --card: #121827; --border: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --sky: #38bdf8; --emerald: #34d399; --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #0f172a; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+.brand { font-weight: 800; letter-spacing: 0.04em; color: var(--sky); text-decoration: none; font-size: 1.05rem; }
+.nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color .15s; }
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+.hero { padding: 36px 28px; background: linear-gradient(135deg, #111827, #0f172a); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 28px; }
+.hero h1 { font-size: 2.1rem; font-weight: 800; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 780px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .2s; }
+.card:hover { border-color: var(--sky); }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--sky); margin-bottom: 10px; }
+.card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--sky); color: #090d16; font-weight: 700; text-decoration: none; font-size: 0.88rem; cursor: pointer; border: none; }
+.btn:hover { opacity: .92; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+canvas { display: block; width: 100%; border-radius: 12px; background: #070b13; border: 1px solid var(--border); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; align-items: center; }
+input[type="range"] { accent-color: var(--sky); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">IAMPOPO STUDIO // LIVE DEMOS</a>
+  <div class="nav-links"><a href="index.html" class="">Showcase Hub</a>
+<a href="aether-combat.html" class="">AetherStrike Parry</a>
+<a href="aegis-shaders.html" class="active">AegisFX Shaders</a>
+<a href="chronicle-systems.html" class="">Chronicle Backend</a>
+<a href="valkyrie-animations.html" class="">Valkyrie 36 Clips</a>
+<a href="hex-4x-strategy.html" class="">Hex-Grid 4X</a></div>
+</nav>
+<div class="container">
+
+<div class="panel">
+  <span class="tag" style="color:var(--emerald);background:rgba(52,211,153,.14)">THREE.JS CUSTOM GLSL FRAGMENT SHADER • CLICK THE SHIELD TO TRIGGER RIPPLE IMPACTS</span>
+  <h2>AegisFX Energy Shield Impact, Hologram Glitch &amp; Fresnel Lab</h2>
+  <div class="controls">
+    <label>Fresnel Glow <input id="fresnel" type="range" min="1.0" max="6.0" step="0.1" value="2.6"></label>
+    <label>Glitch Scanlines <input id="glitch" type="range" min="0.0" max="1.0" step="0.05" value="0.25"></label>
+    <label>Frost/Rain Specular <input id="frost" type="range" min="0.0" max="1.0" step="0.05" value="0.35"></label>
+    <button class="btn" id="pulseBtn">Trigger Center Impact</button>
+  </div>
+  <div id="mount" style="width:100%;height:500px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#070b13;"></div>
+</div>
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.170.0';
+const mount = document.getElementById('mount');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, mount.clientWidth / 500, 0.1, 100);
+camera.position.set(0, 0.4, 4.2);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(mount.clientWidth, 500);
+mount.appendChild(renderer.domElement);
+
+const core = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.75, 1),
+  new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x0c4a6e, roughness:0.2, metalness:0.8})
+);
+scene.add(core);
+scene.add(new THREE.PointLight(0x38bdf8, 8, 20));
+scene.add(new THREE.AmbientLight(0x334155, 1.5));
+
+const uniforms = {
+  uTime: {value: 0},
+  uImpactPoint: {value: new THREE.Vector3(0, 0, 1)},
+  uImpactAge: {value: 0.2},
+  uFresnelPow: {value: 2.6},
+  uGlitch: {value: 0.25},
+  uFrost: {value: 0.35},
+};
+const shieldMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  uniforms,
+  vertexShader: `
+    varying vec3 vNormal; varying vec3 vViewPos; varying vec3 vLocal;
+    void main() {
+      vLocal = normalize(position);
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vViewPos = -mv.xyz;
+      vNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime, uImpactAge, uFresnelPow, uGlitch, uFrost;
+    uniform vec3 uImpactPoint;
+    varying vec3 vNormal, vViewPos, vLocal;
+    void main() {
+      float fres = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPos))), uFresnelPow);
+      float hexGrid = abs(sin(vLocal.x*18.0 + vLocal.y*12.0) * cos(vLocal.z*18.0));
+      float d = distance(normalize(vLocal), normalize(uImpactPoint));
+      float ring = smoothstep(0.18, 0.0, abs(d - uImpactAge * 2.1)) * exp(-uImpactAge * 1.8);
+      float scan = mix(1.0, 0.5 + 0.5*sin(vLocal.y*90.0 + uTime*18.0), uGlitch);
+      vec3 baseCol = mix(vec3(0.08, 0.68, 0.96), vec3(0.75, 0.94, 1.0), uFrost * 0.65);
+      vec3 col = baseCol * (fres * 1.4 + hexGrid * 0.25) * scan + vec3(1.0, 0.8, 0.3) * ring * 2.2;
+      float alpha = clamp(fres * 0.9 + ring * 0.95 + hexGrid * 0.14, 0.05, 0.98);
+      gl_FragColor = vec4(col, alpha);
+    }
+  `
+});
+const shield = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 5), shieldMat);
+scene.add(shield);
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', ev => {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((ev.clientX - r.left)/r.width)*2 - 1;
+  mouse.y = -((ev.clientY - r.top)/r.height)*2 + 1;
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObject(shield);
+  if (hit.length) {
+    uniforms.uImpactPoint.value.copy(shield.worldToLocal(hit[0].point.clone())).normalize();
+    uniforms.uImpactAge.value = 0.0;
+  }
+});
+document.getElementById('pulseBtn').onclick = () => { uniforms.uImpactPoint.value.set(0, 0.2, 1).normalize(); uniforms.uImpactAge.value = 0.0; };
+document.getElementById('fresnel').oninput = e => uniforms.uFresnelPow.value = parseFloat(e.target.value);
+document.getElementById('glitch').oninput = e => uniforms.uGlitch.value = parseFloat(e.target.value);
+document.getElementById('frost').oninput = e => uniforms.uFrost.value = parseFloat(e.target.value);
+
+const clock = new THREE.Clock();
+function animate() {
+  const dt = clock.getDelta();
+  uniforms.uTime.value += dt;
+  uniforms.uImpactAge.value += dt;
+  core.rotation.y += dt * 0.7;
+  shield.rotation.y -= dt * 0.18;
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</div>
+</body>
+</html>

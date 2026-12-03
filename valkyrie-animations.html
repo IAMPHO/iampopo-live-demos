@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Valkyrie 3D Animation Viewer — IAMPOPO Studio Live Demos</title>
+<style>
+:root {
+  --bg: #0b0f19; --card: #121827; --border: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --sky: #38bdf8; --emerald: #34d399; --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #0f172a; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+.brand { font-weight: 800; letter-spacing: 0.04em; color: var(--sky); text-decoration: none; font-size: 1.05rem; }
+.nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color .15s; }
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+.hero { padding: 36px 28px; background: linear-gradient(135deg, #111827, #0f172a); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 28px; }
+.hero h1 { font-size: 2.1rem; font-weight: 800; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 780px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .2s; }
+.card:hover { border-color: var(--sky); }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--sky); margin-bottom: 10px; }
+.card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--sky); color: #090d16; font-weight: 700; text-decoration: none; font-size: 0.88rem; cursor: pointer; border: none; }
+.btn:hover { opacity: .92; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+canvas { display: block; width: 100%; border-radius: 12px; background: #070b13; border: 1px solid var(--border); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; align-items: center; }
+input[type="range"] { accent-color: var(--sky); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">IAMPOPO STUDIO // LIVE DEMOS</a>
+  <div class="nav-links"><a href="index.html" class="">Showcase Hub</a>
+<a href="aether-combat.html" class="">AetherStrike Parry</a>
+<a href="aegis-shaders.html" class="">AegisFX Shaders</a>
+<a href="chronicle-systems.html" class="">Chronicle Backend</a>
+<a href="valkyrie-animations.html" class="active">Valkyrie 36 Clips</a>
+<a href="hex-4x-strategy.html" class="">Hex-Grid 4X</a></div>
+</nav>
+<div class="container">
+
+<div class="panel">
+  <span class="tag" style="color:var(--purple);background:rgba(167,139,250,.14)">THREE.JS 3D ARTICULATED RIG • 36-CLIP COMBAT &amp; LOCOMOTION PREVIEWER</span>
+  <h2>Valkyrie Warrior Rig &amp; Animation State Preview</h2>
+  <div class="controls">
+    <button class="btn" onclick="setClip('idle')">AS_01 Idle Guard</button>
+    <button class="btn" onclick="setClip('run')">AS_06 Sprint</button>
+    <button class="btn" style="background:var(--amber)" onclick="setClip('slash')">AS_13 Light Combo</button>
+    <button class="btn" style="background:var(--emerald)" onclick="setClip('spin')">AS_17 Whirlwind 360</button>
+    <button class="btn" style="background:var(--purple);color:#fff" onclick="setClip('victory')">AS_36 Victory Flourish</button>
+    <label style="margin-left:auto">Speed <input id="spd" type="range" min="0.25" max="2.0" step="0.05" value="1.0"></label>
+  </div>
+  <div id="vmount" style="width:100%;height:480px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#070b13;"></div>
+</div>
+<script type="module">
+import * as THREE from 'https://esm.sh/three@0.170.0';
+const mount = document.getElementById('vmount');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, mount.clientWidth / 480, 0.1, 100);
+camera.position.set(0, 1.5, 4.2); camera.lookAt(0, 1.0, 0);
+const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setSize(mount.clientWidth, 480); mount.appendChild(renderer.domElement);
+scene.add(new THREE.DirectionalLight(0xffffff, 2.4)).position.set(2, 4, 3);
+scene.add(new THREE.AmbientLight(0x38bdf8, 0.7));
+const grid = new THREE.GridHelper(8, 16, 0x38bdf8, 0x1e293b); scene.add(grid);
+
+const mArmor = new THREE.MeshStandardMaterial({color:0x475569, metalness:0.75, roughness:0.3});
+const mGold = new THREE.MeshStandardMaterial({color:0xf59e0b, metalness:0.85, roughness:0.22});
+const mGlow = new THREE.MeshBasicMaterial({color:0x38bdf8});
+
+const root = new THREE.Group(); scene.add(root);
+const pelvis = new THREE.Group(); pelvis.position.y = 0.95; root.add(pelvis);
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.5, 0.28), mArmor); torso.position.y = 0.3; pelvis.add(torso);
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.26), mArmor); head.position.y = 0.72; pelvis.add(head);
+const visor = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.04), mGlow); visor.position.set(0, 0.74, 0.14); pelvis.add(visor);
+const armR = new THREE.Group(); armR.position.set(-0.32, 0.5, 0); pelvis.add(armR);
+armR.add(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.13), mArmor)).position.y = -0.22;
+const sword = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.95, 0.08), mGlow); sword.position.set(0, -0.45, 0.45); sword.rotation.x = Math.PI/2; armR.add(sword);
+const armL = new THREE.Group(); armL.position.set(0.32, 0.5, 0); pelvis.add(armL);
+armL.add(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.13), mArmor)).position.y = -0.22;
+armL.add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.42), mGold)).position.set(0.1, -0.3, 0.12);
+const legL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.85, 0.15), mArmor); legL.position.set(0.13, -0.45, 0); pelvis.add(legL);
+const legR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.85, 0.15), mArmor); legR.position.set(-0.13, -0.45, 0); pelvis.add(legR);
+
+let clip = 'idle', t = 0, spd = 1.0;
+window.setClip = c => { clip = c; };
+document.getElementById('spd').oninput = e => spd = parseFloat(e.target.value);
+const clk = new THREE.Clock();
+function tick() {
+  t += clk.getDelta() * spd * 3.5;
+  root.rotation.y = 0.45 * Math.sin(t * 0.25);
+  pelvis.position.y = 0.95; armR.rotation.set(0,0,0); armL.rotation.set(0,0,0); legL.rotation.x = 0; legR.rotation.x = 0;
+  if (clip === 'idle') { pelvis.position.y = 0.95 + 0.03*Math.sin(t); armR.rotation.x = -0.5 + 0.1*Math.sin(t); armL.rotation.x = -0.4; }
+  else if (clip === 'run') { pelvis.position.y = 0.95 + 0.08*Math.abs(Math.sin(t*2)); legL.rotation.x = 0.7*Math.sin(t*2); legR.rotation.x = -0.7*Math.sin(t*2); armR.rotation.x = -0.5*Math.sin(t*2); armL.rotation.x = 0.5*Math.sin(t*2); }
+  else if (clip === 'slash') { armR.rotation.x = -1.2 + 1.8*Math.sin(t*1.6); armR.rotation.z = 0.5*Math.cos(t*1.6); }
+  else if (clip === 'spin') { root.rotation.y = t * 2.5; armR.rotation.z = -1.4; armR.rotation.x = -0.3; }
+  else if (clip === 'victory') { armR.rotation.x = -2.7; armL.rotation.x = -2.3; pelvis.position.y = 0.95 + 0.05*Math.abs(Math.sin(t)); }
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+
+</div>
+</body>
+</html>

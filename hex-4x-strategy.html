@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hex-Grid 4X Sandbox — IAMPOPO Studio Live Demos</title>
+<style>
+:root {
+  --bg: #0b0f19; --card: #121827; --border: #1e293b;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --sky: #38bdf8; --emerald: #34d399; --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #0f172a; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+.brand { font-weight: 800; letter-spacing: 0.04em; color: var(--sky); text-decoration: none; font-size: 1.05rem; }
+.nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color .15s; }
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+.hero { padding: 36px 28px; background: linear-gradient(135deg, #111827, #0f172a); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 28px; }
+.hero h1 { font-size: 2.1rem; font-weight: 800; margin-bottom: 10px; }
+.hero p { color: var(--muted); max-width: 780px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .2s; }
+.card:hover { border-color: var(--sky); }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--sky); margin-bottom: 10px; }
+.card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--sky); color: #090d16; font-weight: 700; text-decoration: none; font-size: 0.88rem; cursor: pointer; border: none; }
+.btn:hover { opacity: .92; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+canvas { display: block; width: 100%; border-radius: 12px; background: #070b13; border: 1px solid var(--border); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; align-items: center; }
+input[type="range"] { accent-color: var(--sky); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">IAMPOPO STUDIO // LIVE DEMOS</a>
+  <div class="nav-links"><a href="index.html" class="">Showcase Hub</a>
+<a href="aether-combat.html" class="">AetherStrike Parry</a>
+<a href="aegis-shaders.html" class="">AegisFX Shaders</a>
+<a href="chronicle-systems.html" class="">Chronicle Backend</a>
+<a href="valkyrie-animations.html" class="">Valkyrie 36 Clips</a>
+<a href="hex-4x-strategy.html" class="active">Hex-Grid 4X</a></div>
+</nav>
+<div class="container">
+
+<div class="panel">
+  <span class="tag">TURN-BASED HEX-GRID A* PATHFINDING &amp; FOG-OF-WAR SANDBOX</span>
+  <h2>Click Any Hex to Pathfind (Or Toggle Mountain Obstacles)</h2>
+  <div class="controls">
+    <button class="btn" onclick="mode='move'">Mode: Move Unit (A* Path)</button>
+    <button class="btn btn-outline" onclick="mode='wall'">Mode: Toggle Mountain Wall</button>
+    <span id="hInfo" style="margin-left:auto;color:var(--sky);font-weight:700">Unit at (2,2) • Sight Radius 2</span>
+  </div>
+  <canvas id="hcv" width="1120" height="460"></canvas>
+</div>
+<script>
+const cv = document.getElementById('hcv'), ctx = cv.getContext('2d');
+const COLS=14, ROWS=8, R=32;
+let mode='move', unit={q:2, r:2}, path=[], walls=new Set(['5,2','5,3','5,4','8,1','8,2','8,5']);
+function hexCenter(q,r){ return {x: 110 + q*R*1.65, y: 75 + r*R*Math.sqrt(3) + (q%2?R*Math.sqrt(3)/2:0)}; }
+function neighbors(q,r){
+  const dirs = q%2 ? [[1,0],[1,1],[0,1],[-1,1],[-1,0],[0,-1]] : [[1,-1],[1,0],[0,1],[-1,0],[-1,-1],[0,-1]];
+  return dirs.map(([dq,dr])=>({q:q+dq,r:r+dr})).filter(n=>n.q>=0&&n.q<COLS&&n.r>=0&&n.r<ROWS&&!walls.has(`${n.q},${n.r}`));
+}
+function astar(s,g){
+  const open=[s], came={}, cost={[`${s.q},${s.r}`]:0};
+  while(open.length){
+    open.sort((a,b)=>(cost[`${a.q},${a.r}`]+Math.hypot(a.q-g.q,a.r-g.r))-(cost[`${b.q},${b.r}`]+Math.hypot(b.q-g.q,b.r-g.r)));
+    const cur=open.shift(); const ck=`${cur.q},${cur.r}`;
+    if(cur.q===g.q && cur.r===g.r){ const out=[]; let p=ck; while(p){ const [qq,rr]=p.split(',').map(Number); out.unshift({q:qq,r:rr}); p=came[p]; } return out; }
+    for(const nb of neighbors(cur.q,cur.r)){
+      const nk=`${nb.q},${nb.r}`, nc=cost[ck]+1;
+      if(cost[nk]===undefined || nc<cost[nk]){ cost[nk]=nc; came[nk]=ck; open.push(nb); }
+    }
+  }
+  return [];
+}
+cv.onclick = e => {
+  const rect=cv.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(cv.width/rect.width), my=(e.clientY-rect.top)*(cv.height/rect.height);
+  let best=null, bd=999;
+  for(let q=0;q<COLS;q++) for(let r=0;r<ROWS;r++){ const c=hexCenter(q,r), d=Math.hypot(c.x-mx,c.y-my); if(d<bd){bd=d;best={q,r};} }
+  if(!best || bd>R) return;
+  const k=`${best.q},${best.r}`;
+  if(mode==='wall'){ if(walls.has(k)) walls.delete(k); else if(k!==`${unit.q},${unit.r}`) walls.add(k); path=[]; }
+  else if(!walls.has(k)){ path=astar(unit,best); if(path.length){ unit=best; document.getElementById('hInfo').textContent=`Moved to (${unit.q},${unit.r}) • A* Steps: ${path.length-1}`; } }
+  draw();
+};
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const pset=new Set(path.map(p=>`${p.q},${p.r}`));
+  for(let q=0;q<COLS;q++) for(let r=0;r<ROWS;r++){
+    const c=hexCenter(q,r), k=`${q},${r}`;
+    const dist=Math.hypot(q-unit.q, r-unit.r), vis=dist<=2.6;
+    ctx.beginPath();
+    for(let i=0;i<6;i++){ const a=Math.PI/3*i; const px=c.x+R*0.94*Math.cos(a), py=c.y+R*0.94*Math.sin(a); i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+    ctx.closePath();
+    ctx.fillStyle = walls.has(k) ? '#475569' : (pset.has(k) ? '#0ea5e9' : (vis ? '#1e293b' : '#0f172a'));
+    ctx.fill(); ctx.strokeStyle = vis ? '#38bdf8' : '#1e293b'; ctx.lineWidth=1.5; ctx.stroke();
+    if(q===unit.q && r===unit.r){ ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.arc(c.x,c.y,13,0,Math.PI*2); ctx.fill(); }
+  }
+}
+draw();
+</script>
+
+</div>
+</body>
+</html>
