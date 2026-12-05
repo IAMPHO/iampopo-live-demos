@@ -4,16 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="p:domain_verify" content="12d98d6bbfc277d58434830ac69bd5b7"/>
-<title>IAMPOPO Studio — Interactive Live Demo Hub</title>
+<title>IAMPOPO Studio — Interactive Demos &amp; Asset Showcase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #050811;
-  --surface: rgba(15, 23, 42, 0.65);
-  --surface-hover: rgba(20, 30, 54, 0.85);
-  --border: rgba(148, 163, 184, 0.14);
+  --bg: #070b14;
+  --surface: rgba(15, 23, 42, 0.72);
+  --surface-hover: rgba(22, 33, 58, 0.9);
+  --border: rgba(148, 163, 184, 0.15);
   --text: #f1f5f9;
   --muted: #94a3b8;
   --sky: #38bdf8;
@@ -33,7 +33,6 @@ body {
   min-height: 100vh;
 }
 
-/* Ambient background canvas & glows */
 #bg-canvas {
   position: fixed;
   inset: 0;
@@ -41,20 +40,19 @@ body {
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.7;
+  opacity: 0.55;
 }
 .ambient-glow {
   position: fixed;
   border-radius: 50%;
-  filter: blur(120px);
+  filter: blur(130px);
   pointer-events: none;
   z-index: 0;
-  opacity: 0.28;
+  opacity: 0.22;
 }
-.glow-1 { width: 520px; height: 520px; background: #0284c7; top: -140px; left: -100px; }
-.glow-2 { width: 460px; height: 460px; background: #7c3aed; bottom: -120px; right: -80px; }
+.glow-1 { width: 500px; height: 500px; background: #0284c7; top: -150px; left: -120px; }
+.glow-2 { width: 440px; height: 440px; background: #6d28d9; bottom: -140px; right: -100px; }
 
-/* Navbar */
 nav {
   position: sticky;
   top: 0;
@@ -63,22 +61,21 @@ nav {
   justify-content: space-between;
   align-items: center;
   padding: 14px 32px;
-  background: rgba(5, 8, 17, 0.75);
+  background: rgba(7, 11, 20, 0.8);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
 }
 .brand-wrap { display: flex; align-items: center; gap: 12px; }
 .brand {
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   text-decoration: none;
-  font-size: 1.05rem;
-  background: linear-gradient(90deg, #38bdf8, #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-size: 1.02rem;
+  color: #fff;
 }
-.live-pill {
+.brand span { color: var(--sky); }
+.status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -87,32 +84,26 @@ nav {
   font-weight: 700;
   color: var(--emerald);
   background: rgba(52, 211, 153, 0.1);
-  border: 1px solid rgba(52, 211, 153, 0.28);
+  border: 1px solid rgba(52, 211, 153, 0.25);
   padding: 3px 10px;
   border-radius: 999px;
 }
-.live-dot {
-  width: 7px;
-  height: 7px;
+.status-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--emerald);
-  box-shadow: 0 0 8px var(--emerald);
-  animation: pulse 1.8s infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
 }
 
-.nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.nav-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .nav-links a {
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
   padding: 6px 12px;
   border-radius: 8px;
-  transition: all .2s ease;
+  transition: color .18s, background .18s;
 }
 .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 .nav-links a.active {
@@ -120,91 +111,65 @@ nav {
   background: rgba(56, 189, 248, 0.12);
 }
 
-/* Main container */
 .container {
   position: relative;
   z-index: 1;
-  max-width: 1240px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 36px 24px 80px;
+  padding: 34px 24px 72px;
 }
 
-/* Hero Section */
 .hero {
   position: relative;
-  padding: 48px 40px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(9, 13, 25, 0.9));
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  border-radius: 24px;
-  margin-bottom: 32px;
-  overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 42px 36px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(10, 15, 28, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 20px;
+  margin-bottom: 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
 }
-.hero::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  right: -10%;
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 70%);
-  pointer-events: none;
-}
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.eyebrow {
+  display: inline-block;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
   color: var(--sky);
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 .hero h1 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 900;
-  line-height: 1.15;
+  font-size: clamp(1.85rem, 3.6vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.18;
   letter-spacing: -0.02em;
-  margin-bottom: 14px;
-  background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  margin-bottom: 12px;
+  color: #fff;
 }
 .hero p {
   color: var(--muted);
-  font-size: 1.05rem;
-  max-width: 760px;
-  margin-bottom: 24px;
+  font-size: 1rem;
+  max-width: 720px;
+  margin-bottom: 22px;
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
 }
 
-/* Stats strip */
 .stats-bar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 14px;
-  margin-top: 28px;
-  padding-top: 24px;
+  gap: 16px;
+  margin-top: 26px;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
 }
-.stat-item {
-  display: flex;
-  flex-direction: column;
-}
 .stat-val {
+  display: block;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: #fff;
 }
@@ -213,20 +178,56 @@ nav {
   color: var(--muted);
 }
 
-/* Filter Bar */
+/* Primary Workspace Tabs */
+.tabs-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 6px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  width: fit-content;
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.tab-btn:hover { color: #fff; }
+.tab-btn.active {
+  background: var(--sky);
+  color: #060b14;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 .section-title {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
-  letter-spacing: -0.01em;
+  color: #fff;
 }
+.section-sub {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 .filters {
   display: flex;
   gap: 8px;
@@ -236,53 +237,51 @@ nav {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--muted);
-  padding: 7px 14px;
+  padding: 6px 13px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all .2s ease;
+  transition: all .18s ease;
 }
 .filter-btn:hover { color: #fff; border-color: rgba(255,255,255,0.28); }
 .filter-btn.active {
-  background: rgba(56, 189, 248, 0.16);
+  background: rgba(56, 189, 248, 0.15);
   border-color: var(--sky);
   color: var(--sky);
 }
 
-/* Cards Grid */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 20px;
 }
 .card {
   position: relative;
   background: var(--surface);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 26px;
+  border-radius: 16px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
   overflow: hidden;
 }
 .card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 0%), var(--accent-glow, rgba(56, 189, 248, 0.12)), transparent 45%);
+  background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 0%), var(--accent-glow, rgba(56, 189, 248, 0.12)), transparent 45%);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
   pointer-events: none;
 }
 .card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
   background: var(--surface-hover);
   border-color: var(--accent, var(--sky));
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), 0 0 25px var(--accent-shadow, rgba(56, 189, 248, 0.12));
 }
 .card:hover::before { opacity: 1; }
 .card.hidden { display: none; }
@@ -290,52 +289,49 @@ nav {
 .card-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.card-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 1.35rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 .tag {
   display: inline-block;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .05em;
   padding: 4px 10px;
   border-radius: 999px;
   background: rgba(56,189,248,.14);
   color: var(--sky);
 }
-.card h2 {
-  font-size: 1.25rem;
-  font-weight: 800;
-  margin-bottom: 10px;
+.price-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+.price-badge.paid { color: var(--amber); }
+
+.card h3 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  margin-bottom: 8px;
   color: #fff;
 }
 .card p {
-  font-size: 0.93rem;
+  font-size: 0.91rem;
   color: var(--muted);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .tech-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .tech-pill {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   color: #cbd5e1;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -343,66 +339,82 @@ nav {
   border-radius: 6px;
 }
 
-/* Buttons */
+/* Featured Banner inside Roblox / Stock tabs */
+.feature-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 24px 28px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(16, 26, 48, 0.9), rgba(12, 18, 34, 0.95));
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  margin-bottom: 22px;
+}
+.feature-banner h3 { font-size: 1.25rem; margin-bottom: 6px; color: #fff; }
+.feature-banner p { color: var(--muted); font-size: 0.92rem; max-width: 680px; }
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
+  padding: 10px 18px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--sky), #0ea5e9);
-  color: #040914;
-  font-weight: 800;
+  background: var(--sky);
+  color: #060b14;
+  font-weight: 700;
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   cursor: pointer;
   border: none;
-  transition: transform .15s ease, box-shadow .2s ease, opacity .15s ease;
-  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
+  transition: transform .15s ease, opacity .15s ease;
 }
-.btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.38);
-}
+.btn:hover { transform: translateY(-1px); opacity: .94; }
 .btn-outline {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   color: var(--text);
-  box-shadow: none;
 }
 .btn-outline:hover {
   background: rgba(255, 255, 255, 0.09);
   border-color: rgba(255, 255, 255, 0.25);
-  box-shadow: none;
 }
 .card-btn {
   width: 100%;
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: none;
 }
 .card:hover .card-btn {
   background: var(--accent, var(--sky));
-  color: #050811;
+  color: #060b14;
   border-color: transparent;
-  box-shadow: 0 6px 20px var(--accent-shadow, rgba(56, 189, 248, 0.3));
 }
 
 footer {
   margin-top: 56px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.84rem;
   padding-top: 24px;
   border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 0.84rem;
 }
+.footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.footer-links a { color: var(--muted); text-decoration: none; }
+.footer-links a:hover { color: #fff; }
 
 @media (max-width: 680px) {
   nav { padding: 12px 16px; }
-  .hero { padding: 28px 20px; }
+  .hero { padding: 26px 20px; }
   .grid { grid-template-columns: 1fr; }
+  .tabs-bar { width: 100%; }
+  .tab-btn { flex: 1; text-align: center; padding: 9px 10px; font-size: 0.82rem; }
 }
 </style>
 </head>
@@ -413,8 +425,8 @@ footer {
 
 <nav>
   <div class="brand-wrap">
-    <a class="brand" href="index.html">IAMPOPO STUDIO</a>
-    <span class="live-pill"><span class="live-dot"></span>5 LIVE DEMOS</span>
+    <a class="brand" href="index.html">IAMPOPO <span>STUDIO</span></a>
+    <span class="status-pill"><span class="status-dot"></span>LIVE HUB</span>
   </div>
   <div class="nav-links">
     <a href="index.html" class="active">Showcase Hub</a>
@@ -428,217 +440,396 @@ footer {
 
 <div class="container">
   <section class="hero">
-    <span class="hero-badge">⚡ INTERACTIVE BROWSER SANDBOXES • ZERO DOWNLOADS</span>
-    <h1>Play &amp; Inspect Game Systems Live in Your Browser</h1>
-    <p>Test frame-accurate parry timing, interactive WebGL2 GLSL shield shaders, RPG save/quest state machines, 36 rigged 3D animation clips, and A* hex-grid fog-of-war before importing into Unity 6, Unreal Engine 5, Blender, or Godot 4.</p>
+    <span class="eyebrow">INTERACTIVE SANDBOXES • ROBLOX CREATOR STORE • STOCK MEDIA</span>
+    <h1>IAMPOPO Studio — Live Demos &amp; Asset Hub</h1>
+    <p>Try our WebGL2 shaders, combat timing, RPG state machines, and 3D animation rigs directly in the browser, or jump straight to our Roblox 3D Showroom and commercial stock portfolio.</p>
     <div class="hero-actions">
-      <a class="btn" href="aether-combat.html">⚡ Play Featured: AetherStrike →</a>
+      <a class="btn" href="aether-combat.html">Play Featured Demo: AetherStrike &rarr;</a>
       <a class="btn btn-outline" href="https://iampopo.itch.io" target="_blank" rel="noopener">itch.io Storefront</a>
-      <a class="btn btn-outline" href="https://forums.unrealengine.com/u/Iampopo17" target="_blank" rel="noopener">Epic Developer Community</a>
+      <a class="btn btn-outline" href="https://create.roblox.com/store/models?creatorName=Iampopo1701" target="_blank" rel="noopener">Roblox Creator Store</a>
+      <a class="btn btn-outline" href="https://www.123rf.com/profile_iampopo" target="_blank" rel="noopener">123RF Stock Portfolio</a>
     </div>
 
     <div class="stats-bar">
-      <div class="stat-item"><span class="stat-val">5</span><span class="stat-label">Playable Sandboxes</span></div>
-      <div class="stat-item"><span class="stat-val">WebGL2 + Canvas</span><span class="stat-label">Hardware Accelerated</span></div>
-      <div class="stat-item"><span class="stat-val">0 MB</span><span class="stat-label">Install Required</span></div>
-      <div class="stat-item"><span class="stat-val">UE5 / Unity / Godot</span><span class="stat-label">Production Ready</span></div>
+      <div><span class="stat-val">5 Sandboxes</span><span class="stat-label">WebGL2 &amp; HTML5 Canvas</span></div>
+      <div><span class="stat-val">163 Packs</span><span class="stat-label">Roblox Creator Store</span></div>
+      <div><span class="stat-val">19,000+ Assets</span><span class="stat-label">Licensed Stock Media</span></div>
+      <div><span class="stat-val">UE5 / Unity / Godot</span><span class="stat-label">Engine-Ready Pipelines</span></div>
     </div>
   </section>
 
-  <div class="section-header">
-    <h2 class="section-title">Interactive Demo Sandboxes</h2>
-    <div class="filters">
-      <button class="filter-btn active" data-filter="all">All (5)</button>
-      <button class="filter-btn" data-filter="combat">Combat &amp; 3D</button>
-      <button class="filter-btn" data-filter="shaders">Shaders &amp; VFX</button>
-      <button class="filter-btn" data-filter="systems">Systems &amp; Strategy</button>
-    </div>
+  <div class="tabs-bar" role="tablist" aria-label="Studio Workspaces">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="gamedev">Game Dev Sandboxes (5)</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="roblox">Roblox &amp; Creator Store</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="stock">Stock Media Portfolio</button>
   </div>
 
-  <div class="grid" id="demo-grid">
-    <div class="card" data-category="combat" style="--accent: #38bdf8; --accent-glow: rgba(56,189,248,0.14); --accent-shadow: rgba(56,189,248,0.22);">
+  <!-- TAB 1: GAME DEV SANDBOXES -->
+  <section class="tab-panel active" id="tab-gamedev">
+    <div class="section-header">
       <div>
-        <div class="card-top">
-          <span class="tag">ACTION COMBAT TEMPLATE</span>
-          <div class="card-icon">⚔️</div>
-        </div>
-        <h2>AetherStrike Timed Parry Sandbox</h2>
-        <p>Test branching light/heavy combo windows, 250ms golden parry deflects, deterministic hitstop freeze frames, poise breaks, and multi-phase boss attacks live in your browser.</p>
-        <div class="tech-pills">
-          <span class="tech-pill">250ms Parry</span>
-          <span class="tech-pill">Hitstop</span>
-          <span class="tech-pill">HTML5 Canvas</span>
-        </div>
+        <h2 class="section-title">Browser-Playable Tech Demos</h2>
+        <p class="section-sub">Zero downloads required. Inspect mechanics, shaders, and rigs before integrating.</p>
       </div>
-      <a class="btn card-btn" href="aether-combat.html">Launch Combat Sandbox →</a>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All (5)</button>
+        <button class="filter-btn" data-filter="combat">Combat &amp; 3D</button>
+        <button class="filter-btn" data-filter="shaders">Shaders</button>
+        <button class="filter-btn" data-filter="systems">Systems</button>
+      </div>
     </div>
 
-    <div class="card" data-category="shaders" style="--accent: #34d399; --accent-glow: rgba(52,211,153,0.14); --accent-shadow: rgba(52,211,153,0.22);">
-      <div>
-        <div class="card-top">
-          <span class="tag" style="color:var(--emerald);background:rgba(52,211,153,.14)">WEBGL2 GLSL SHADERS</span>
-          <div class="card-icon">🛡️</div>
+    <div class="grid" id="demo-grid">
+      <div class="card" data-category="combat" style="--accent: #38bdf8; --accent-glow: rgba(56,189,248,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag">ACTION COMBAT</span>
+          </div>
+          <h3>AetherStrike Timed Parry Sandbox</h3>
+          <p>Test branching light/heavy combo windows, 250ms golden parry deflects, deterministic hitstop freeze frames, poise breaks, and multi-phase boss attacks.</p>
+          <div class="tech-pills">
+            <span class="tech-pill">250ms Parry</span>
+            <span class="tech-pill">Hitstop</span>
+            <span class="tech-pill">HTML5 Canvas</span>
+          </div>
         </div>
-        <h2>AegisFX Energy Shield &amp; Weather Lab</h2>
-        <p>Interactive Three.js WebGL2 shader sphere. Click anywhere on the shield to trigger radial ripple waves, adjust Fresnel intensity, hologram scanlines, rain puddles &amp; frost buildup.</p>
-        <div class="tech-pills">
-          <span class="tech-pill">Three.js</span>
-          <span class="tech-pill">GLSL</span>
-          <span class="tech-pill">WebGL2</span>
-        </div>
+        <a class="btn card-btn" href="aether-combat.html">Launch Combat Sandbox &rarr;</a>
       </div>
-      <a class="btn card-btn" href="aegis-shaders.html">Launch Shader Lab →</a>
+
+      <div class="card" data-category="shaders" style="--accent: #34d399; --accent-glow: rgba(52,211,153,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--emerald);background:rgba(52,211,153,.14)">WEBGL2 GLSL</span>
+          </div>
+          <h3>AegisFX Energy Shield &amp; Weather Lab</h3>
+          <p>Interactive Three.js WebGL2 shader sphere. Click anywhere on the shield to trigger radial ripple waves, Fresnel rim glow, scanlines, and frost buildup.</p>
+          <div class="tech-pills">
+            <span class="tech-pill">Three.js</span>
+            <span class="tech-pill">GLSL</span>
+            <span class="tech-pill">WebGL2</span>
+          </div>
+        </div>
+        <a class="btn card-btn" href="aegis-shaders.html">Launch Shader Lab &rarr;</a>
+      </div>
+
+      <div class="card" data-category="systems" style="--accent: #f59e0b; --accent-glow: rgba(245,158,11,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--amber);background:rgba(245,158,11,.14)">C# + GODOT 4</span>
+          </div>
+          <h3>Chronicle Save, Quests &amp; Dialogue</h3>
+          <p>Advance multi-objective DAG quests, test quest-gated branching dialogue choices, manage a weight-capped 24-slot inventory, and inspect SHA-256 save envelopes.</p>
+          <div class="tech-pills">
+            <span class="tech-pill">DAG Quests</span>
+            <span class="tech-pill">SHA-256 Save</span>
+            <span class="tech-pill">24-Slot Inventory</span>
+          </div>
+        </div>
+        <a class="btn card-btn" href="chronicle-systems.html">Launch Systems Explorer &rarr;</a>
+      </div>
+
+      <div class="card" data-category="combat" style="--accent: #a78bfa; --accent-glow: rgba(167,139,250,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--purple);background:rgba(167,139,250,.14)">FBX + UE5 + UNITY</span>
+          </div>
+          <h3>Valkyrie 36-Clip Animation Viewer</h3>
+          <p>Orbit an interactive 3D rigged armored mannequin and switch smoothly across locomotion, melee combo, parry counter, whirlwind, and victory clips in real time.</p>
+          <div class="tech-pills">
+            <span class="tech-pill">36 Clips</span>
+            <span class="tech-pill">3D Orbit</span>
+            <span class="tech-pill">Rigged FBX</span>
+          </div>
+        </div>
+        <a class="btn card-btn" href="valkyrie-animations.html">Launch 3D Anim Viewer &rarr;</a>
+      </div>
+
+      <div class="card" data-category="systems" style="--accent: #fb7185; --accent-glow: rgba(251,113,133,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--rose);background:rgba(251,113,133,.14)">PATHFINDING</span>
+          </div>
+          <h3>Hex-Grid 4X &amp; Fog-of-War Sandbox</h3>
+          <p>Click hexes to place terrain costs, move scouting units, compute shortest A* weighted paths, and reveal dynamic tactical fog-of-war radius in real time.</p>
+          <div class="tech-pills">
+            <span class="tech-pill">A* Pathfinding</span>
+            <span class="tech-pill">Fog-of-War</span>
+            <span class="tech-pill">Hex Grid</span>
+          </div>
+        </div>
+        <a class="btn card-btn" href="hex-4x-strategy.html">Launch Hex Sandbox &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ROBLOX & CREATOR STORE -->
+  <section class="tab-panel" id="tab-roblox">
+    <div class="feature-banner">
+      <div>
+        <h3>IAMPOPO Studio Hub — Live 3D 168-PBR Showroom</h3>
+        <p>Walk around our live Roblox experience to inspect modular architecture, seamless PBR materials, and lighting setups in-engine before grabbing any pack.</p>
+      </div>
+      <a class="btn" href="https://www.roblox.com/games/132711376439966/IAMPOPO-Studio-Hub-3D-168-PBR-Live-Showroom" target="_blank" rel="noopener">Play Showroom on Roblox &rarr;</a>
     </div>
 
-    <div class="card" data-category="systems" style="--accent: #f59e0b; --accent-glow: rgba(245,158,11,0.14); --accent-shadow: rgba(245,158,11,0.22);">
+    <div class="section-header">
       <div>
-        <div class="card-top">
-          <span class="tag" style="color:var(--amber);background:rgba(245,158,11,.14)">GAME SYSTEMS (C# + GODOT 4)</span>
-          <div class="card-icon">📜</div>
-        </div>
-        <h2>Chronicle Save, Quests &amp; Dialogue</h2>
-        <p>Advance multi-objective DAG quests, test quest-gated branching dialogue choices, manage a weight-capped 24-slot inventory, and inspect SHA-256 signed JSON save envelopes.</p>
-        <div class="tech-pills">
-          <span class="tech-pill">DAG Quests</span>
-          <span class="tech-pill">SHA-256 Save</span>
-          <span class="tech-pill">24-Slot Inventory</span>
-        </div>
+        <h2 class="section-title">Featured Roblox Creator Store Packs</h2>
+        <p class="section-sub">Zero-script 3D models, PBR materials, and UI icon packs by @Iampopo1701.</p>
       </div>
-      <a class="btn card-btn" href="chronicle-systems.html">Launch Systems Explorer →</a>
+      <a class="btn btn-outline" href="https://create.roblox.com/store/models?creatorName=Iampopo1701" target="_blank" rel="noopener">Browse All 163 Listings &rarr;</a>
     </div>
 
-    <div class="card" data-category="combat" style="--accent: #a78bfa; --accent-glow: rgba(167,139,250,0.14); --accent-shadow: rgba(167,139,250,0.22);">
-      <div>
-        <div class="card-top">
-          <span class="tag" style="color:var(--purple);background:rgba(167,139,250,.14)">BLENDER + FBX + UE5 + UNITY</span>
-          <div class="card-icon">🪽</div>
+    <div class="grid">
+      <div class="card" style="--accent: #34d399; --accent-glow: rgba(52,211,153,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--emerald);background:rgba(52,211,153,.14)">TIER 0 • SAMPLE</span>
+            <span class="price-badge">FREE</span>
+          </div>
+          <h3>6 Seamless PBR Materials Sample</h3>
+          <p>Starter SurfaceAppearance material set with Albedo, Normal, Roughness, and Metalness maps ready for Roblox Studio.</p>
         </div>
-        <h2>Valkyrie 36-Clip Animation Viewer</h2>
-        <p>Orbit an interactive 3D rigged armored mannequin and switch smoothly across locomotion, melee combo, parry counter, whirlwind, and victory clips in real time.</p>
-        <div class="tech-pills">
-          <span class="tech-pill">36 Clips</span>
-          <span class="tech-pill">3D Orbit</span>
-          <span class="tech-pill">FBX Rig</span>
-        </div>
+        <a class="btn card-btn" href="https://create.roblox.com/store/asset/83085702747338" target="_blank" rel="noopener">Get Free on Creator Store &rarr;</a>
       </div>
-      <a class="btn card-btn" href="valkyrie-animations.html">Launch 3D Anim Viewer →</a>
+
+      <div class="card" style="--accent: #34d399; --accent-glow: rgba(52,211,153,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--emerald);background:rgba(52,211,153,.14)">TIER 0 • UI PACK</span>
+            <span class="price-badge">FREE</span>
+          </div>
+          <h3>24 Stylized RPG &amp; Shop UI Icons</h3>
+          <p>Crisp transparent UI icon spritesheet covering inventory, currency, weapons, and shop badges for RPG and simulator interfaces.</p>
+        </div>
+        <a class="btn card-btn" href="https://create.roblox.com/store/asset/128981603245697" target="_blank" rel="noopener">Get Free on Creator Store &rarr;</a>
+      </div>
+
+      <div class="card" style="--accent: #34d399; --accent-glow: rgba(52,211,153,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--emerald);background:rgba(52,211,153,.14)">TIER 0 • PROPS</span>
+            <span class="price-badge">FREE</span>
+          </div>
+          <h3>Chinese Lantern &amp; Marble Pillar</h3>
+          <p>Clean modular prop sample from our Dynasty architecture series, tuned for warm evening lighting and palace courtyards.</p>
+        </div>
+        <a class="btn card-btn" href="https://create.roblox.com/store/asset/81144176589282" target="_blank" rel="noopener">Get Free on Creator Store &rarr;</a>
+      </div>
+
+      <div class="card" style="--accent: #f59e0b; --accent-glow: rgba(245,158,11,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--amber);background:rgba(245,158,11,.14)">TIER 3 • FLAGSHIP</span>
+            <span class="price-badge paid">$18.99</span>
+          </div>
+          <h3>Imperial Chinese Palace Mega Modular Kit</h3>
+          <p>Full modular courtyard, roofs, carved marble stairs, gates, and ornate props built for large-scale RPG and showcase maps.</p>
+        </div>
+        <a class="btn card-btn" href="https://create.roblox.com/store/asset/139633039121748" target="_blank" rel="noopener">View on Creator Store &rarr;</a>
+      </div>
+
+      <div class="card" style="--accent: #f59e0b; --accent-glow: rgba(245,158,11,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--amber);background:rgba(245,158,11,.14)">TIER 3 • FLAGSHIP</span>
+            <span class="price-badge paid">$24.99</span>
+          </div>
+          <h3>Ultimate Dynasty Palace Builder Kit</h3>
+          <p>Expanded architectural kit with snap-friendly grids, interior furnishings, courtyard landscaping, and PBR surface variants.</p>
+        </div>
+        <a class="btn card-btn" href="https://create.roblox.com/store/asset/97145369024532" target="_blank" rel="noopener">View on Creator Store &rarr;</a>
+      </div>
+
+      <div class="card" style="--accent: #a78bfa; --accent-glow: rgba(167,139,250,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--purple);background:rgba(167,139,250,.14)">TIER 3 • FULL MAP</span>
+            <span class="price-badge paid">$39.99</span>
+          </div>
+          <h3>Complete Playable Cyberpunk Night City Map</h3>
+          <p>Neon street blocks, elevated walkways, storefront signage, and atmospheric night lighting ready for action or roleplay experiences.</p>
+        </div>
+        <a class="btn card-btn" href="https://create.roblox.com/store/asset/113993723855154" target="_blank" rel="noopener">View on Creator Store &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: STOCK MEDIA PORTFOLIO -->
+  <section class="tab-panel" id="tab-stock">
+    <div class="feature-banner" style="border-color: rgba(167, 139, 250, 0.28);">
+      <div>
+        <h3>IAMPOPO Commercial Stock Media Portfolio</h3>
+        <p>Explore over 19,000 approved editorial and commercial visuals, 4K motion loops, and production audio tracks available for instant licensing.</p>
+      </div>
+      <a class="btn" href="https://www.123rf.com/profile_iampopo" target="_blank" rel="noopener">Open 123RF Portfolio &rarr;</a>
     </div>
 
-    <div class="card" data-category="systems" style="--accent: #fb7185; --accent-glow: rgba(251,113,133,0.14); --accent-shadow: rgba(251,113,133,0.22);">
-      <div>
-        <div class="card-top">
-          <span class="tag" style="color:var(--rose);background:rgba(251,113,133,.14)">STRATEGY &amp; PATHFINDING</span>
-          <div class="card-icon">🗺️</div>
+    <div class="grid">
+      <div class="card" style="--accent: #38bdf8; --accent-glow: rgba(56,189,248,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag">STILLS &amp; CONCEPT ART</span>
+            <span class="price-badge">19,000+ ONLINE</span>
+          </div>
+          <h3>4K Commercial Visuals &amp; Illustrations</h3>
+          <p>High-resolution backgrounds, architectural concepts, seasonal themes, and isolated design elements licensed for web, print, and marketing.</p>
+          <div class="tech-pills">
+            <span class="tech-pill">4K+ JPEG / PNG</span>
+            <span class="tech-pill">Commercial License</span>
+          </div>
         </div>
-        <h2>Hex-Grid 4X &amp; Fog-of-War Sandbox</h2>
-        <p>Click hexes to place terrain costs, drag scouting units, compute shortest A* weighted paths, and reveal dynamic tactical fog-of-war radius in real time.</p>
-        <div class="tech-pills">
-          <span class="tech-pill">A* Pathfinding</span>
-          <span class="tech-pill">Fog-of-War</span>
-          <span class="tech-pill">Hex Grid</span>
-        </div>
+        <a class="btn card-btn" href="https://www.123rf.com/profile_iampopo" target="_blank" rel="noopener">Browse Stills on 123RF &rarr;</a>
       </div>
-      <a class="btn card-btn" href="hex-4x-strategy.html">Launch Hex Sandbox →</a>
+
+      <div class="card" style="--accent: #a78bfa; --accent-glow: rgba(167,139,250,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--purple);background:rgba(167,139,250,.14)">MOTION FOOTAGE</span>
+            <span class="price-badge">90+ CLIPS</span>
+          </div>
+          <h3>4K Looping Backgrounds &amp; Cinema Clips</h3>
+          <p>Smooth high-framerate motion backgrounds, abstract particle loops, and atmospheric scenes for video editors and stream overlays.</p>
+          <div class="tech-pills">
+            <span class="tech-pill">4K UHD</span>
+            <span class="tech-pill">Seamless Loops</span>
+          </div>
+        </div>
+        <a class="btn card-btn" href="https://www.123rf.com/profile_iampopo" target="_blank" rel="noopener">Browse Footage on 123RF &rarr;</a>
+      </div>
+
+      <div class="card" style="--accent: #f59e0b; --accent-glow: rgba(245,158,11,0.14);">
+        <div>
+          <div class="card-top">
+            <span class="tag" style="color:var(--amber);background:rgba(245,158,11,.14)">PRODUCTION AUDIO</span>
+            <span class="price-badge">ROYALTY-FREE</span>
+          </div>
+          <h3>Game &amp; Video Underscore Tracks</h3>
+          <p>Curated packs spanning tech keynotes, Thai fusion, ambient sci-fi, and cinematic percussion for trailers, games, and SaaS launches.</p>
+          <div class="tech-pills">
+            <span class="tech-pill">320kbps MP3 / WAV</span>
+            <span class="tech-pill">Loopable</span>
+          </div>
+        </div>
+        <a class="btn card-btn" href="https://iampopo.itch.io" target="_blank" rel="noopener">View Packs on itch.io &rarr;</a>
+      </div>
     </div>
-  </div>
+  </section>
 
   <footer>
-    IAMPOPO Studio • Interactive Browser Sandboxes • Built for Unity 6, Unreal Engine 5, Blender &amp; Godot 4
+    <span>IAMPOPO Studio &mdash; Interactive Demos, Roblox Assets &amp; Stock Media</span>
+    <div class="footer-links">
+      <a href="https://iampopo.itch.io" target="_blank" rel="noopener">itch.io</a>
+      <a href="https://forums.unrealengine.com/u/Iampopo17" target="_blank" rel="noopener">Epic Community</a>
+      <a href="https://create.roblox.com/store/models?creatorName=Iampopo1701" target="_blank" rel="noopener">Roblox Store</a>
+      <a href="https://www.123rf.com/profile_iampopo" target="_blank" rel="noopener">123RF</a>
+    </div>
   </footer>
 </div>
 
 <script>
-// Interactive spotlight hover on cards
-document.querySelectorAll('.card').forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+// Workspace tab switching
+const tabButtons = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+tabButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabButtons.forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    tabPanels.forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
   });
 });
 
-// Category filter buttons
+// Sandbox category filter
 const filterBtns = document.querySelectorAll('.filter-btn');
-const cards = document.querySelectorAll('#demo-grid .card');
+const demoCards = document.querySelectorAll('#demo-grid .card');
 filterBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     filterBtns.forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const filter = btn.dataset.filter;
-    cards.forEach(card => {
-      if (filter === 'all' || card.dataset.category === filter) {
-        card.classList.remove('hidden');
-      } else {
-        card.classList.add('hidden');
-      }
+    demoCards.forEach(card => {
+      card.classList.toggle('hidden', filter !== 'all' && card.dataset.category !== filter);
     });
   });
 });
 
-// Subtle interactive particle constellation background
+// Cursor spotlight on cards
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+  });
+});
+
+// Subtle background particle field
 const canvas = document.getElementById('bg-canvas');
 const ctx = canvas.getContext('2d');
-let w, h, particles = [];
+let width, height;
 const mouse = { x: -999, y: -999 };
+const nodes = [];
 
-function resize() {
-  w = canvas.width = window.innerWidth;
-  h = canvas.height = window.innerHeight;
+function resizeCanvas() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
 }
-window.addEventListener('resize', resize);
+window.addEventListener('resize', resizeCanvas);
 window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-resize();
+resizeCanvas();
 
-for (let i = 0; i < 55; i++) {
-  particles.push({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    vx: (Math.random() - 0.5) * 0.35,
-    vy: (Math.random() - 0.5) * 0.35,
-    r: Math.random() * 1.6 + 0.6
+for (let i = 0; i < 48; i++) {
+  nodes.push({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    r: Math.random() * 1.4 + 0.6
   });
 }
 
-function draw() {
-  ctx.clearRect(0, 0, w, h);
-  for (let i = 0; i < particles.length; i++) {
-    const p = particles[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    if (p.x < 0 || p.x > w) p.vx *= -1;
-    if (p.y < 0 || p.y > h) p.vy *= -1;
+function renderFrame() {
+  ctx.clearRect(0, 0, width, height);
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
+    a.x += a.vx;
+    a.y += a.vy;
+    if (a.x < 0 || a.x > width) a.vx *= -1;
+    if (a.y < 0 || a.y > height) a.vy *= -1;
 
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
     ctx.fill();
 
-    for (let j = i + 1; j < particles.length; j++) {
-      const q = particles[j];
-      const dx = p.x - q.x, dy = p.y - q.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 130) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < 125) {
         ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(q.x, q.y);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 * (1 - dist / 130)})`;
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.1 * (1 - dist / 125)) + ')';
         ctx.stroke();
       }
     }
 
-    const mdx = p.x - mouse.x, mdy = p.y - mouse.y;
-    const mdist = Math.hypot(mdx, mdy);
-    if (mdist < 160) {
+    const mDist = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+    if (mDist < 150) {
       ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
+      ctx.moveTo(a.x, a.y);
       ctx.lineTo(mouse.x, mouse.y);
-      ctx.strokeStyle = `rgba(167, 139, 250, ${0.22 * (1 - mdist / 160)})`;
+      ctx.strokeStyle = 'rgba(167, 139, 250, ' + (0.18 * (1 - mDist / 150)) + ')';
       ctx.stroke();
     }
   }
-  requestAnimationFrame(draw);
+  requestAnimationFrame(renderFrame);
 }
-draw();
+renderFrame();
 </script>
 </body>
 </html>
